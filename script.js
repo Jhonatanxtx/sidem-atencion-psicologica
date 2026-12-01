@@ -14,7 +14,7 @@ function renderRequest(){pageContent.innerHTML='<div class="section-heading"><di
 function renderStatus(){pageContent.innerHTML='<section class="panel"><h3>Mis solicitudes</h3><p>En esta versión de prueba, el formulario registra las solicitudes en Google Forms, pero el sitio todavía no puede consultar automáticamente las respuestas ni verificar qué registros pertenecen al alumno que inició sesión.</p><div class="notice warning">Para habilitar el historial privado y mostrar estados reales de cada alumno, necesitaremos conectar una base de datos con permisos por usuario. No publicaremos la hoja de respuestas.</div><div class="action-row"><button class="primary-btn inline" data-go="request">Realizar una solicitud →</button></div></section>';pageContent.querySelector("[data-go]").addEventListener("click",()=>go("request"));}
 const SIDEM_REQUESTS_ENDPOINT="https://script.google.com/macros/s/AKfycbxiXOD1m58QcIeEOqgTnYodQxcrGOhkd9SGc317g7tG-QfmE89AG6UjV_6w1PJ2lG6o/exec";
 function renderRequests(){
-  pageContent.innerHTML='<section class="panel"><div class="section-heading"><div><h2>Solicitudes recibidas</h2><p>Respuestas registradas por los estudiantes en el formulario institucional.</p></div><button class="secondary-btn" id="refreshRequests">↻ Actualizar</button></div><div id="requestsResult"><p>Cargando solicitudes…</p></div></section><div class="notice warning"><strong>Demostración:</strong> esta vista utiliza datos ficticios. No introduzcas información psicológica real en un servicio de consulta público.</div>';
+  pageContent.innerHTML='<section class="panel"><div class="section-heading"><div><h2>Solicitudes recibidas</h2><p>Revisa las solicitudes enviadas por los estudiantes y gestiona su estado.</p></div><button class="secondary-btn" id="refreshRequests">↻ Actualizar</button></div><div id="requestsResult"><p>Cargando solicitudes…</p></div></section>';
   $("#refreshRequests").addEventListener("click",loadSidemRequests);
   loadSidemRequests();
 }
@@ -30,10 +30,19 @@ function loadSidemRequests(){
     if(!data||!data.success){box.innerHTML='<div class="notice warning">No se pudieron cargar las solicitudes. Revisa la implementación de Apps Script.</div>';return;}
     const rows=Array.isArray(data.solicitudes)?data.solicitudes:[];
     if(!rows.length){box.innerHTML='<div class="empty-state">Todavía no hay solicitudes registradas.</div>';return;}
+    const statuses=JSON.parse(localStorage.getItem("sidemRequestStatuses")||"{}");
     box.innerHTML='<p><strong>'+rows.length+'</strong> solicitud(es) recibida(s).</p>'+rows.map((row,index)=>{
       const fields=Object.entries(row).filter(([key,value])=>key!=="id"&&String(value||"").trim()!=="");
-      return '<article class="panel" style="margin-top:14px"><h3>Solicitud '+(index+1)+'</h3><div class="request-details">'+fields.map(([key,value])=>'<p><strong>'+escapeHtml(key)+':</strong> '+escapeHtml(value)+'</p>').join("")+'</div></article>';
+      const status=statuses[row.id]||"Pendiente";
+      const accepted=status==="Aceptada";
+      return '<article class="panel" style="margin-top:14px"><div class="section-heading"><h3>Solicitud '+(index+1)+'</h3><span class="pill">'+status+'</span></div><div class="request-details">'+fields.map(([key,value])=>'<p><strong>'+escapeHtml(key)+':</strong> '+escapeHtml(value)+'</p>').join("")+'</div><div class="action-row"><button class="'+(accepted?"secondary-btn":"primary-btn inline")+'" data-accept="'+escapeHtml(row.id)+'" '+(accepted?"disabled":"")+'>'+(accepted?"Solicitud aceptada":"✓ Aceptar solicitud")+'</button></div></article>';
     }).join("");
+    box.querySelectorAll("[data-accept]").forEach(button=>button.addEventListener("click",()=>{
+      const current=JSON.parse(localStorage.getItem("sidemRequestStatuses")||"{}");
+      current[button.dataset.accept]="Aceptada";
+      localStorage.setItem("sidemRequestStatuses",JSON.stringify(current));
+      loadSidemRequests();
+    }));
   };
   const script=document.createElement("script");
   script.id="sidemRequestsJsonp";
