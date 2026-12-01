@@ -13,6 +13,26 @@
 #loginView.hidden{display:none!important}
 #loginView:not(.hidden){display:grid!important}
 
+
+/* Identidad visual SIDEM: azul institucional y celeste */
+:root{--green:#174b78;--green2:#226493;--sage:#e5f1f8;--paper:#f4f8fc;--ink:#18344b;--muted:#6c8294;--line:#dce7ef;--accent:#73bde0}
+.brand-mark{color:#174b78;background:#e5f3fb}
+.brand-invert .brand-mark{background:#e5f3fb;color:#174b78}
+.login-story,.sidebar{background:linear-gradient(145deg,#123f68 0%,#176b9d 58%,#258ab8 100%)}
+.eyebrow{color:#c9e9f8}.dark-eyebrow{color:#5d829c}
+.story-copy p{color:#e0f0f8}.story-foot{color:#c7e5f3}
+.field-wrap:focus-within{border-color:#62a9d2;box-shadow:0 0 0 3px #62a9d218}
+.primary-btn{background:#176b9d}.primary-btn:hover{background:#12577f}
+.demo-access code{color:#174b78}
+.nav-item.active,.nav-item:hover{background:#ffffff20}
+.avatar{background:#cce9f7;color:#174b78}
+.status-dot{background:#39a7d8}
+.secondary-btn{color:#176b9d;border-color:#d2e4ef}
+.secondary-btn:hover{background:#eff8fc}
+.pill{background:#e7f3fa;color:#286b91}
+.notice{background:#eff7fb;border-color:#dcebf4;color:#547287}
+.data-form input:focus,.data-form textarea:focus,.data-form select:focus{border-color:#62a9d2}
+
 </style>
 </head>
 <body>
@@ -27,11 +47,11 @@
     <div class="login-card">
       <div class="login-heading"><span class="eyebrow dark-eyebrow">PLATAFORMA DE ATENCIÓN</span><h2>Bienvenido a SIDEM</h2><p>Ingresa con tus credenciales para continuar.</p></div>
       <form id="loginForm">
-        <label for="username">Usuario</label><div class="field-wrap"><span class="field-icon">◎</span><input id="username" autocomplete="username" placeholder="Ingresa tu usuario" required></div>
+        <label for="username">Usuario</label><div class="field-wrap"><span class="field-icon">◎</span><input id="username" autocomplete="username" placeholder="sidem o alumno" required></div>
         <label for="password">Contraseña</label><div class="field-wrap"><span class="field-icon">▣</span><input id="password" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required><button type="button" class="show-pass" id="togglePass">Ver</button></div>
         <p id="loginError" class="error" role="alert"></p><button class="primary-btn full" type="submit">Ingresar <span>→</span></button>
       </form>
-      <div class="demo-access"><strong>Accesos de demostración</strong><div><span>Psicóloga</span><code>topico / 1234</code></div><div><span>Alumno</span><code>alumno / 1234</code></div></div>
+      <div class="demo-access"><strong>Accesos de demostración</strong><div><span>Psicóloga</span><code>sidem / 1234</code></div><div><span>Alumno</span><code>alumno / 1234</code></div></div>
       <p class="login-privacy">Este acceso es una demostración académica. No ingreses información clínica real.</p>
     </div>
   </main>
