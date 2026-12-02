@@ -33,6 +33,34 @@
 .notice{background:#eff7fb;border-color:#dcebf4;color:#547287}
 .data-form input:focus,.data-form textarea:focus,.data-form select:focus{border-color:#62a9d2}
 
+
+/* Ficha de solicitud estudiantil SIDEM */
+.request-intro{padding:8px 2px 20px;max-width:760px}
+.request-intro h2{font:700 26px Manrope;letter-spacing:-.045em;margin:10px 0}
+.request-intro p{max-width:700px;color:var(--muted);font-size:13px;line-height:1.75;margin:0}
+.request-form{padding:26px;gap:0 20px}
+.request-form .form-section-title{grid-column:1/-1;display:flex;align-items:center;gap:13px;padding:12px 0 5px;margin:8px 0 7px;border-bottom:1px solid var(--line)}
+.form-section-title>span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#e8f4fa;color:#176b9d;font:700 12px Manrope}
+.form-section-title h3{font:700 15px Manrope;margin:0}
+.form-section-title p{font-size:11px;color:var(--muted);margin:4px 0 10px}
+.request-form .form-label{margin-top:16px}
+.request-form input:not([type=radio]),.request-form textarea{min-height:46px;border-radius:8px;font-size:12px}
+.request-form textarea{min-height:130px;line-height:1.6}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.choice-card{display:flex;align-items:flex-start;gap:10px;padding:15px;border:1px solid var(--line);border-radius:9px;background:#fbfdfe;cursor:pointer}
+.choice-card:has(input:checked){border-color:#55a1ca;background:#f0f8fc;box-shadow:0 0 0 2px #55a1ca18}
+.choice-card input{margin:3px 0 0;accent-color:#176b9d}
+.choice-card strong,.choice-card small{display:block}
+.choice-card strong{font-size:12px;color:var(--ink)}
+.choice-card small{font-size:10px;color:var(--muted);line-height:1.5;margin-top:5px}
+.request-consent{display:flex;gap:10px;align-items:flex-start;background:#f1f7fa;border-radius:8px;padding:13px;margin-top:18px}
+.request-consent .consent-mark{width:20px;height:20px;flex:0 0 20px;display:grid;place-items:center;border-radius:50%;background:#dceef7;color:#176b9d;font-weight:700;font-size:11px}
+.request-consent p{font-size:10px;color:#587286;line-height:1.6;margin:0}
+.request-form .form-actions{align-items:center;margin-top:10px}
+.request-form .form-actions .primary-btn{gap:18px}
+.request-feedback{font-size:11px;color:#26734b;min-height:16px;margin:0}
+@media(max-width:650px){.request-form{padding:17px}.choice-grid{grid-template-columns:1fr}.request-intro h2{font-size:22px}}
+
 </style>
 </head>
 <body>
