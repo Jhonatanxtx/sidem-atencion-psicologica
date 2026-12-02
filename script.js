@@ -10,7 +10,81 @@ function login(e){e.preventDefault();const u=$("#username").value.trim().toLower
 function renderMenu(){const nav=$("#sideNav");nav.innerHTML=menus[role].map(([id,ico,label])=>'<button class="nav-item" data-page="'+id+'"><span>'+ico+'</span>'+label+'</button>').join("");nav.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));}
 function go(page){activePage=page;$("#sideNav").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));const titles={home:"Resumen",request:"Solicitar atención",status:"Mis solicitudes",requests:"Solicitudes recibidas",record:"Registrar atención",history:"Seguimiento de casos"};$("#pageTitle").textContent=titles[page]||"SIDEM";if(page==="home")renderHome();if(page==="request")renderRequest();if(page==="status")renderStatus();if(page==="requests")renderRequests();if(page==="record")renderRecord();if(page==="history")renderHistory();window.scrollTo({top:0,behavior:"smooth"});}
 function renderHome(){const psych=role==="psychologist";const entries=JSON.parse(localStorage.getItem("sidemRecords")||"[]");pageContent.innerHTML='<section class="welcome-card"><div><span class="eyebrow">'+(psych?"PANEL PROFESIONAL":"ESPACIO DEL ESTUDIANTE")+'</span><h2>'+(psych?"Bienvenida al área de psicología.":"Tu bienestar merece atención.")+'</h2><p>'+(psych?"Administra las solicitudes, registra las atenciones y organiza el seguimiento de los estudiantes.":"Desde aquí puedes solicitar una cita y consultar el estado de tus solicitudes de atención.")+'</p></div><span class="welcome-tag">SIDEM · DEMO</span></section><div class="stats-grid"><article class="stat-card"><span>'+(psych?"Registros de atención":"Mis solicitudes")+'</span><strong>'+ (psych?entries.length:"0")+'</strong><small>Datos de esta demostración</small></article><article class="stat-card"><span>Perfil activo</span><strong>'+(psych?"Psicología":"Alumno")+'</strong><small>Acceso de prueba</small></article><article class="stat-card"><span>Estado del sistema</span><strong>Demo</strong><small>Sin base de datos privada</small></article></div><div class="section-heading"><div><h2>Accesos rápidos</h2><p>Continúa con la tarea que necesitas realizar.</p></div></div><section class="panel"><h3>'+(psych?"Gestión de atención":"Atención psicológica")+'</h3><p>'+(psych?"Revisa las solicitudes enviadas por los alumnos o registra una nueva atención.":"Completa la ficha oficial de solicitud. Se abrirá el formulario de Google que ya preparaste.")+'</p><div class="action-row">'+(psych?'<button class="secondary-btn" data-go="requests">Ver solicitudes</button><button class="primary-btn inline" data-go="record">Registrar atención →</button>':'<button class="primary-btn inline" data-go="request">Solicitar una cita →</button><button class="secondary-btn" data-go="status">Consultar mi proceso</button>')+'</div></section>'+(psych?'<div class="notice warning"><strong>Privacidad:</strong> los registros de demostración se guardan solo en este navegador. No ingreses datos clínicos reales.</div>':'<div class="notice"><strong>Confidencialidad:</strong> tus datos de solicitud se envían al formulario institucional. Las notas profesionales no se muestran en el perfil del alumno.</div>');pageContent.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));}
-function renderRequest(){pageContent.innerHTML='<div class="section-heading"><div><h2>Ficha de solicitud de atención</h2><p>Completa el formulario institucional para solicitar orientación psicológica.</p></div><span class="pill">Google Forms</span></div><div class="notice"><strong>Importante:</strong> utiliza el formulario oficial. Al enviarlo, Google Forms guardará tu respuesta en la hoja vinculada a tu cuenta.</div><div class="form-wrap" style="margin-top:18px"><iframe class="form-frame" title="Formulario oficial de solicitud de atención" src="https://docs.google.com/forms/d/e/1FAIpQLSel5EP9ku-lOJLm5vDIvDs2HYrhp96UjLuzERcVW34MArkCAw/viewform?embedded=true" loading="lazy">Cargando formulario…</iframe></div><p class="form-help">¿No aparece? <a href="https://docs.google.com/forms/d/e/1FAIpQLSel5EP9ku-lOJLm5vDIvDs2HYrhp96UjLuzERcVW34MArkCAw/viewform" target="_blank" rel="noopener">Abrir Google Form en otra pestaña ↗</a></p>';}
+function renderRequest(){
+  pageContent.innerHTML=`
+    <div class="request-intro">
+      <span class="eyebrow dark-eyebrow">SERVICIO DE BIENESTAR ESTUDIANTIL</span>
+      <h2>Solicitud de atención psicológica</h2>
+      <p>Completa tus datos para enviar una solicitud al área de psicología.</p>
+    </div>
+    <form id="studentRequestForm" class="panel data-form request-form">
+      <div class="form-section-title"><span>01</span><div><h3>Datos personales</h3><p>Información de identificación del estudiante.</p></div></div>
+      <div><label class="form-label" for="reqFullName">Nombres y apellidos</label><input id="reqFullName" name="fullName" required placeholder="Nombres y apellidos"></div>
+      <div><label class="form-label" for="reqBirthPlace">Lugar de nacimiento</label><input id="reqBirthPlace" name="birthPlace" required placeholder="Lugar de nacimiento"></div>
+      <div><label class="form-label" for="reqBirthDate">Fecha de nacimiento</label><input id="reqBirthDate" name="birthDate" type="date" required></div>
+      <div><label class="form-label" for="reqAge">Edad</label><input id="reqAge" name="age" type="number" min="1" max="120" required placeholder="Edad"></div>
+      <div class="form-section-title"><span>02</span><div><h3>Datos académicos y contacto</h3><p>Selecciona tu programa y ciclo académico.</p></div></div>
+      <div><label class="form-label" for="reqProgram">Programa</label><select id="reqProgram" name="program" required><option value="">Selecciona tu programa</option><option>Enfermería</option><option>Gastronomía</option><option>Desarrollo de Sistema</option><option>Contabilidad</option><option>Farmacia</option></select></div>
+      <div><label class="form-label" for="reqCycle">Ciclo</label><select id="reqCycle" name="cycle" required><option value="">Selecciona tu ciclo</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+      <div class="wide"><label class="form-label" for="reqAddress">Dirección</label><input id="reqAddress" name="address" required placeholder="Dirección actual"></div>
+      <div><label class="form-label" for="reqPhone">Teléfono</label><input id="reqPhone" name="phone" type="tel" required placeholder="Número de teléfono"></div>
+      <div class="wide">
+        <label class="form-label">Derivado / Iniciativa propia</label>
+        <div class="choice-grid">
+          <label class="choice-card"><input type="radio" name="origin" value="Derivado" required><span><strong>Derivado</strong><small>Solicitud derivada al área de psicología.</small></span></label>
+          <label class="choice-card"><input type="radio" name="origin" value="Iniciativa propia" required><span><strong>Iniciativa propia</strong><small>Solicitud realizada por decisión propia.</small></span></label>
+        </div>
+      </div>
+      <div class="wide request-consent"><span class="consent-mark">i</span><p>Verifica que tus datos sean correctos antes de enviar la solicitud. La información será recibida por el área de psicología.</p></div>
+      <div class="form-actions wide"><button class="primary-btn inline" type="submit">Enviar solicitud <span>→</span></button><button class="secondary-btn" type="reset">Limpiar formulario</button></div>
+      <p class="request-feedback wide" id="requestFeedback" role="status" aria-live="polite"></p>
+    </form>
+  `;
+  $("#studentRequestForm").addEventListener("submit",submitStudentRequest);
+}
+function submitStudentRequest(e){
+  e.preventDefault();
+  const form=e.currentTarget;
+  const feedback=$("#requestFeedback");
+  const button=form.querySelector('button[type="submit"]');
+  const data=Object.fromEntries(new FormData(form).entries());
+  const required=["fullName","birthPlace","birthDate","age","program","cycle","address","phone","origin"];
+  if(required.some(key=>!String(data[key]||"").trim())){
+    feedback.textContent="Completa todos los campos para continuar.";
+    return;
+  }
+  let frame=document.getElementById("sidemStudentRequestFrame");
+  if(!frame){
+    frame=document.createElement("iframe");
+    frame.name="sidemStudentRequestFrame";
+    frame.id="sidemStudentRequestFrame";
+    frame.style.display="none";
+    document.body.appendChild(frame);
+  }
+  const payload=document.createElement("form");
+  payload.method="POST";
+  payload.action=SIDEM_REQUESTS_ENDPOINT;
+  payload.target="sidemStudentRequestFrame";
+  payload.style.display="none";
+  payload.appendChild(Object.assign(document.createElement("input"),{type:"hidden",name:"action",value:"newStudentRequest"}));
+  Object.entries(data).forEach(([key,value])=>{
+    const input=document.createElement("input");
+    input.type="hidden";input.name=key;input.value=value;
+    payload.appendChild(input);
+  });
+  document.body.appendChild(payload);
+  button.disabled=true;
+  button.textContent="Enviando solicitud…";
+  feedback.textContent="Enviando tu solicitud…";
+  payload.submit();
+  setTimeout(()=>{
+    payload.remove();
+    button.disabled=false;
+    button.innerHTML='Enviar solicitud <span>→</span>';
+    feedback.textContent="Solicitud enviada. El área de psicología podrá revisar tus datos en solicitudes recibidas.";
+    form.reset();
+  },1800);
+}
 function renderStatus(){pageContent.innerHTML='<section class="panel"><h3>Mis solicitudes</h3><p>En esta versión de prueba, el formulario registra las solicitudes en Google Forms, pero el sitio todavía no puede consultar automáticamente las respuestas ni verificar qué registros pertenecen al alumno que inició sesión.</p><div class="notice warning">Para habilitar el historial privado y mostrar estados reales de cada alumno, necesitaremos conectar una base de datos con permisos por usuario. No publicaremos la hoja de respuestas.</div><div class="action-row"><button class="primary-btn inline" data-go="request">Realizar una solicitud →</button></div></section>';pageContent.querySelector("[data-go]").addEventListener("click",()=>go("request"));}
 const SIDEM_REQUESTS_ENDPOINT="https://script.google.com/macros/s/AKfycbxiXOD1m58QcIeEOqgTnYodQxcrGOhkd9SGc317g7tG-QfmE89AG6UjV_6w1PJ2lG6o/exec";
 function renderRequests(){
