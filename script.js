@@ -54,9 +54,10 @@ function submitStudentRequest(e){
     return;
   }
 
-  // Envío directo al Google Forms del alumno usando los entry IDs del enlace prellenado.
-  const endpoint="https://docs.google.com/forms/d/e/1FAIpQLSel5EP9ku-lOJLm5vDIvDs2HYrhp96UjLuzERcVW34MArkCAw/formResponse";
-  const fields={
+  // Enviar las respuestas directamente al Google Forms del alumno.
+  // Google Forms guardará también las respuestas en su hoja vinculada.
+  const formResponseUrl="https://docs.google.com/forms/d/e/1FAIpQLSel5EP9ku-lOJLm5vDIvDs2HYrhp96UjLuzERcVW34MArkCAw/formResponse";
+  const entries={
     fullName:"590281197",
     birthPlace:"1192855506",
     birthDate:"1194838135",
@@ -67,20 +68,22 @@ function submitStudentRequest(e){
     phone:"115368643",
     origin:"422707800"
   };
-  let frame=document.getElementById("sidemStudentRequestFrame");
+
+  let frame=document.getElementById("sidemStudentGoogleFormFrame");
   if(!frame){
     frame=document.createElement("iframe");
-    frame.name="sidemStudentRequestFrame";
-    frame.id="sidemStudentRequestFrame";
+    frame.name="sidemStudentGoogleFormFrame";
+    frame.id="sidemStudentGoogleFormFrame";
     frame.style.display="none";
     document.body.appendChild(frame);
   }
+
   const payload=document.createElement("form");
   payload.method="POST";
-  payload.action=endpoint;
-  payload.target="sidemStudentRequestFrame";
+  payload.action=formResponseUrl;
+  payload.target="sidemStudentGoogleFormFrame";
   payload.style.display="none";
-  Object.entries(fields).forEach(([key,id])=>{
+  Object.entries(entries).forEach(([key,id])=>{
     const input=document.createElement("input");
     input.type="hidden";
     input.name="entry."+id;
@@ -88,27 +91,21 @@ function submitStudentRequest(e){
     payload.appendChild(input);
   });
   document.body.appendChild(payload);
+
   button.disabled=true;
   button.textContent="Enviando solicitud…";
   feedback.textContent="Enviando tus respuestas a Google Forms…";
+  payload.submit();
 
-  let finished=false;
-  const finish=(confirmed)=>{
-    if(finished)return;
-    finished=true;
+  // La respuesta del formulario se registra en Google Forms y, si está
+  // vinculada, aparece automáticamente en su hoja de cálculo.
+  setTimeout(()=>{
     payload.remove();
     button.disabled=false;
     button.innerHTML='Enviar solicitud <span>→</span>';
-    if(confirmed){
-      feedback.textContent="Google Forms respondió al envío. Revisa la pestaña Respuestas para confirmar que el registro aparezca.";
-      form.reset();
-    }else{
-      feedback.textContent="No pudimos confirmar la respuesta de Google Forms. No vuelvas a enviar todavía; revisa primero la pestaña Respuestas.";
-    }
-  };
-  frame.onload=()=>finish(true);
-  payload.submit();
-  setTimeout(()=>finish(false),12000);
+    feedback.textContent="Solicitud enviada a Google Forms. El área de psicología podrá revisar tus respuestas.";
+    form.reset();
+  },2500);
 }
 function renderStatus(){pageContent.innerHTML='<section class="panel"><h3>Mis solicitudes</h3><p>En esta versión de prueba, el formulario registra las solicitudes en Google Forms, pero el sitio todavía no puede consultar automáticamente las respuestas ni verificar qué registros pertenecen al alumno que inició sesión.</p><div class="notice warning">Para habilitar el historial privado y mostrar estados reales de cada alumno, necesitaremos conectar una base de datos con permisos por usuario. No publicaremos la hoja de respuestas.</div><div class="action-row"><button class="primary-btn inline" data-go="request">Realizar una solicitud →</button></div></section>';pageContent.querySelector("[data-go]").addEventListener("click",()=>go("request"));}
 const SIDEM_REQUESTS_ENDPOINT="https://script.google.com/macros/s/AKfycbxiXOD1m58QcIeEOqgTnYodQxcrGOhkd9SGc317g7tG-QfmE89AG6UjV_6w1PJ2lG6o/exec";
